@@ -1,0 +1,13 @@
+name: better-personal-agent-wechat
+services:
+  bridge:
+    image: ghcr.io/andrelyl/wechat2dot:2.0.0a3
+    command: ["run"]
+    restart: unless-stopped
+    environment:
+      WECHAT2DOT_HOME: /data
+    volumes:
+      - state:/data
+
+volumes:
+  state:

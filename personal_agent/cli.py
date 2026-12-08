@@ -7,7 +7,7 @@ from pathlib import Path
 
 from zoneinfo import ZoneInfo
 from .adapters import Collector, date
-from .bootstrap import bootstrap, workspace_root
+from .bootstrap import WECHAT_BRIDGE_CHOICES, bootstrap, wechat_bridge_plan, workspace_root
 from .core import LABELS, PROVIDERS, Workspace, load, write
 from .delivery import delivery_receipt, export_bundle, sync_incoming
 from .runtime import dot_guide, execute_agent, job, schedule
@@ -93,6 +93,10 @@ def setup(ws):
                 print('如需选择部分会话，让 dot 按标题展示并保存你的选择。')
         options['processing'] = {'1': 'digest', '2': 'archive'}[ask('这些资料：1 交给 Agent 阅读并整理认识 / 2 只在本地归档', '1')]
         options['dot_share'] = {'1': 'wiki', '2': 'sources', '3': 'none'}[ask('日常 dot 可用：1 整理出的认识 / 2 认识和所选原文副本 / 3 暂不提供', '1')]
+    onboarding = config.setdefault('onboarding', {})
+    if 'wechat_bridge' not in onboarding:
+        choice = ask('微信消息入口：1 在 Linux 部署 / 2 沿用已有桥接 / 3 跳过（独立于微信历史导入）', '3')
+        onboarding['wechat_bridge'] = {'1': 'linux', '2': 'existing', '3': 'skip'}[choice]
     write(ws.root / 'config.json', config)
     at = ask('自动同步续读的每日时间 HH:MM，输入 暂停 可关闭', ws.config['maintenance'].get('time', '21:00'))
     if at == '暂停':
@@ -101,7 +105,9 @@ def setup(ws):
     elif at:
         schedule(ws, at)
     from .onboarding import onboard
-    return onboard(ws, {'stage': 'configured', 'question': question})
+    result = onboard(ws, {'stage': 'configured', 'question': question})
+    result['wechat_bridge'] = wechat_bridge_plan(ws.config)
+    return result
 
 
 def human_status(value):
@@ -153,7 +159,8 @@ def parser():
             init.add_argument('--' + flag)
         if name == 'bootstrap':
             init.add_argument('--sources-decided', action='store_true', help='记录本人已选好首批来源，包括先只用自述')
-    commands.add_parser('setup', help='逐步配置可选来源')
+            init.add_argument('--wechat-bridge', choices=WECHAT_BRIDGE_CHOICES, help='记录微信入口选择：Linux 部署、沿用已有桥接或跳过')
+    commands.add_parser('setup', help='逐步配置可选来源和微信入口')
     onboarding = commands.add_parser('onboard', help='dot 承接首次引导、本人确认和首次实际使用')
     onboarding.add_argument('action', nargs='?', choices=('next', 'record'), default='next')
     onboarding.add_argument('response', nargs='?', type=Path)
@@ -244,7 +251,7 @@ def main(argv=None):
     try:
         ws = Workspace(workspace_root(args.workspace))
         if args.command == 'bootstrap':
-            result = bootstrap(ws, args.name, args.timezone, args.goal, args.sources_decided)
+            result = bootstrap(ws, args.name, args.timezone, args.goal, args.sources_decided, args.wechat_bridge)
         elif args.command == 'init':
             result = ws.create(args.name, args.timezone, args.goal)
             from .onboarding import onboard

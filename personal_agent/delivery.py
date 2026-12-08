@@ -100,6 +100,8 @@ def export_bundle(ws, output=None, returning=False, upload=False, update_state=T
         write(context / "README.md", (context / "README.md").read_text() + "\n本包按当前选择提供页面与来源。Wiki 中的来源链接若未随包提供，其原文仍保存在提供端，不代表云端已读过全文。\n")
         for directory in ("personal_agent", "templates", "config", "prompts", "docs"):
             shutil.copytree(PROJECT / directory, tools / directory, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        compose = Path('deploy/wechat-bridge/compose.yaml')
+        write(tools / compose, (PROJECT / compose).read_text())
         for filename in (
             'personal-agent', 'AGENTS.md', 'BOOTSTRAP.md', 'README.md',
             'LICENSE', 'NOTICE.md', 'CHANGELOG.md', 'CONTRIBUTING.md',

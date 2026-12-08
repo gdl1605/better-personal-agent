@@ -1,6 +1,6 @@
 # 命令与运行协议
 
-更新时间：2026-10-13。主职责：当前 0.1 的真实入口、配置操作、Agent 回执和传输协议。
+更新时间：2026-12-08。主职责：当前版本的真实入口、配置操作、Agent 回执和传输协议。
 
 用户在项目线程或已关联的 dot 中说“初始化 / 安装”即可，由 Agent 执行 [Bootstrap](../BOOTSTRAP.md)。以下命令是 Agent 的操作接口，也供手动使用。
 
@@ -18,6 +18,14 @@ bootstrap 不读取 stdin，创建或恢复基础目录、保存项目绑定并�
 本人已选好首批来源后用 `bootstrap --sources-decided` 保存该问题已回答，包括先只用自述；它不改变来源启用或提供范围。再次启动时沿用已回答的选择。
 
 setup 保留供用户主动在终端交互使用；Agent 自动入口使用 bootstrap。
+
+```bash
+python3 personal-agent bootstrap --wechat-bridge linux
+python3 personal-agent bootstrap --wechat-bridge existing
+python3 personal-agent bootstrap --wechat-bridge skip
+```
+
+三种值分别记录新部署、沿用已有服务和跳过。`bootstrap` 和终端 `setup` 都返回 `wechat_bridge` 的选择和后续操作；实际部署和验收按 [Linux 部署指引](wechat-bridge-linux.md)执行。配置只保存选择，微信历史权限仍由 `sources wechat` 管理。
 
 ## 首次认识与实际使用
 

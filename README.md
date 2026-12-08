@@ -52,8 +52,15 @@ cd better-personal-agent
 3. **看看它怎样理解你。** 阅读首批资料后，它会简短说明对你的目标、处境和偏好的理解，你可以直接补充或纠正。
 4. **一起处理一个实际问题。** 比如安排这一周、梳理一个选择，或讨论眼前的难题，让刚刚了解的信息直接用起来。
 5. **把后续维护一起配置好。** 默认安排每日同步与整理、每周回顾理解；它会说明实际保存的安排，你可以调整时间、暂停某项，或改成按需进行。
+6. **选用微信入口。** 你可以把桥接部署到 Linux 服务器、沿用已有桥接，或跳过并继续直接使用 dot。
 
 不必等所有历史聊天都读完才开始使用。已有的理解先用起来，其余资料按进度继续；中途离开，回来也能接着进行。
+
+### 在微信里使用 dot
+
+在微信的 **ClawBot** 会话给 dot 发消息，回复会回到同一个会话。Linux 服务器上的桥接负责持续收发，dot 继续负责处理任务；桥接保持运行时，Mac 合盖后微信入口也能用。这个选项和导入微信历史分别设置。
+
+项目提供 Docker Compose 配置。[Linux 部署指引](docs/wechat-bridge-linux.md)包含服务器准备、扫码绑定、已有服务复用和手机双向验收。
 
 ## 真实例子：朋友快过生日了
 
@@ -149,4 +156,4 @@ MIT 许可覆盖项目代码、通用文档、提示词、模板和虚构示例�
 
 ---
 
-当前版本：[v0.1.0](https://github.com/gdl1605/better-personal-agent/releases/tag/v0.1.0)。[使用引导](BOOTSTRAP.md) · [资料导入](docs/onboarding.md#各来源的操作说明) · [资料与隐私](docs/privacy-and-sync.md) · [项目文档](docs/architecture.md) · [MIT License](LICENSE)
+当前版本：[v0.2.0](https://github.com/gdl1605/better-personal-agent/releases/tag/v0.2.0)。[使用引导](BOOTSTRAP.md) · [资料导入](docs/onboarding.md#各来源的操作说明) · [资料与隐私](docs/privacy-and-sync.md) · [项目文档](docs/architecture.md) · [MIT License](LICENSE)

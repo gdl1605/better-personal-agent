@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-08
+
+- 初始化新增独立的微信消息入口选项：在 Linux 服务器部署、沿用已有桥接，或跳过。微信历史仍按原有来源设置选择。
+- 提供 Linux 常驻桥接的 Docker Compose 配置与[部署指引](docs/wechat-bridge-linux.md)，涵盖扫码绑定、后台运行、双向验收和故障排查。
 - 增加基本信息简要、人物关系和行为习惯概述，按回答深度及个人背景相关性选择读取范围；消化、反馈、日常入口与校准衔接受影响概述的同轮回写。
 - GitHub 仓库更名为 `better-personal-agent`，同步 README 标题、源码获取与开源协作链接。
 
@@ -37,5 +41,6 @@
 
 实现历史：[初始实现 de28272](https://github.com/gdl1605/better-personal-agent/commit/de28272)、[引导与维护完善 19da9be](https://github.com/gdl1605/better-personal-agent/commit/19da9be)、[分页与合并修正 687d252](https://github.com/gdl1605/better-personal-agent/commit/687d252)。运行边界与后续方向见[当前实现与后续建设](docs/roadmap.md)。
 
-[Unreleased]: https://github.com/gdl1605/better-personal-agent/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/gdl1605/better-personal-agent/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/gdl1605/better-personal-agent/releases/tag/v0.2.0
 [0.1.0]: https://github.com/gdl1605/better-personal-agent/releases/tag/v0.1.0

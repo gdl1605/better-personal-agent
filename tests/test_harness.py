@@ -268,6 +268,9 @@ class HarnessTests(unittest.TestCase):
         entry = unpack / 'workspace/agent-context/BOOTSTRAP.md'
         self.assertTrue((unpack / 'tools/BOOTSTRAP.md').exists())
         self.assertTrue((unpack / 'tools/docs/commands.md').exists())
+        self.assertTrue((unpack / 'tools/docs/wechat-bridge-linux.md').exists())
+        compose = 'deploy/wechat-bridge/compose.yaml'
+        self.assertEqual((unpack / 'tools' / compose).read_text(), (PROJECT / compose).read_text())
         for filename in (
             'LICENSE', 'NOTICE.md', 'CHANGELOG.md', 'CONTRIBUTING.md',
             'SECURITY.md', 'CODE_OF_CONDUCT.md', 'SUPPORT.md',
@@ -295,6 +298,8 @@ class HarnessTests(unittest.TestCase):
         result = json.loads(output.getvalue())
         self.assertEqual(result['status'], 'created')
         self.assertEqual(result['enabled_sources'], ['manual'])
+        self.assertEqual(result['wechat_bridge']['choice'], 'undecided')
+        self.assertEqual(set(result['wechat_bridge']['choice_commands']), {'linux', 'existing', 'skip'})
         self.assertTrue(Path(result['instructions']).exists())
         self.assertTrue(Path(result['entry']).exists())
         self.assertEqual(load(result['binding'])['workspace'], str(root.resolve()))
@@ -319,6 +324,19 @@ class HarnessTests(unittest.TestCase):
         result = json.loads(output.getvalue())
         self.assertIsNone(result['next_question'])
         self.assertEqual(result['enabled_sources'], ['manual'])
+
+    def test_bootstrap_preserves_wechat_bridge_choice_independent_of_wechat_history(self):
+        with patch('personal_agent.bootstrap.PROJECT', self.root / 'project'):
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(main(['--workspace', str(self.ws.root), 'bootstrap', '--wechat-bridge', 'linux']), 0)
+            output = io.StringIO()
+            with redirect_stdout(output):
+                self.assertEqual(main(['bootstrap']), 0)
+        result = json.loads(output.getvalue())
+        self.assertEqual(result['wechat_bridge']['choice'], 'linux')
+        self.assertNotIn('choice_commands', result['wechat_bridge'])
+        self.assertNotIn('wechat', result['enabled_sources'])
+        self.assertIn('wechat-bridge-linux.md', Path(result['instructions']).read_text())
 
     def test_bootstrap_resumes_project_binding_and_preserves_choices_and_wiki(self):
         self.enable('wechat', self.root / 'chosen-chat.json', dot_share='none', scope={'include_ids': ['chosen-friend']})
@@ -658,12 +676,13 @@ class HarnessTests(unittest.TestCase):
 
     def test_setup_wizard_saves_choices_without_enabling_unselected_sources(self):
         ws = Workspace(self.root / "wizard")
-        answers = "示例\nAsia/Shanghai\n安排课程学习\ny\n\n\n\nn\nn\nn\nn\nn\n\n"
+        answers = "示例\nAsia/Shanghai\n安排课程学习\ny\n\n\n\nn\nn\nn\nn\nn\n2\n\n"
         with patch("sys.stdin", io.StringIO(answers)), redirect_stdout(io.StringIO()):
             self.assertEqual(main(["--workspace", str(ws.root), "setup"]), 0)
         self.assertEqual(ws.config["goals"], ["安排课程学习"])
         self.assertTrue(ws.config["sources"]["manual"]["enabled"])
         self.assertFalse(any(c["enabled"] for p, c in ws.config["sources"].items() if p != "manual"))
+        self.assertEqual(ws.config['onboarding']['wechat_bridge'], 'existing')
         self.assertEqual(ws.status()['onboarding']['phase'], 'review')
         self.assertGreater(ws.queue()['counts']['pending'], 0)
 
